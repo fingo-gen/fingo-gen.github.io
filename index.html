@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fingo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Fingo is a research group working on image and video generation and editing: pre-training, post-training, controllable generation and downstream tasks.">
+<meta property="og:title" content="Fingo">
+<meta property="og:description" content="Research on image and video generation and editing.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fingo-gen.github.io/">
+<meta property="og:image" content="https://fingo-gen.github.io/media/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#bfdcf3">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,300..900&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/motion.css">
+</head>
+<body>
+<a class="skip" href="#work">Skip to work</a>
+
+<main>
+<div class="open" id="top">
+<div class="stage">
+<canvas id="flow" role="img" aria-label="A ribbon of images and video frames from Fingo projects that flies after your pointer, then unrolls into a curved wall as you scroll"></canvas>
+<header class="hero">
+  <nav aria-label="Main">
+    <a class="logo" href="#top">Fingo</a>
+    <a href="#research">Research</a>
+    <a href="#work">Work</a>
+    <a href="#papers">Papers</a>
+    <a href="https://github.com/fingo-gen" data-org>GitHub</a>
+  </nav>
+  <div class="lead">
+    <h1>Image and video models you can steer.</h1>
+    <div>
+      <p>Fingo is a research group working on image and video generation and editing, from <span class="nb">pre-training</span> and <span class="nb">post-training</span> to controllable generation and downstream tasks.</p>
+      <p class="go"><a href="#work">See the work</a><a href="#papers">Read the papers</a></p>
+    </div>
+  </div>
+</header>
+<div id="head" aria-hidden="true"><span>Move to steer</span></div>
+<div class="copy" id="copy"><h2><i lang="la">fingo</i>, Latin for <span class="nb">“I shape,</span> <span class="nb">I form,</span> <span class="nb">I imagine”</span></h2></div>
+<span id="tag" hidden></span>
+<section class="research">
+  <div class="areas">
+    <article><a class="spot" data-kinds="dl" href="#work" tabindex="-1" aria-hidden="true"></a><h3>Pre-training</h3><p>Data and backbones that let one model learn appearance, motion, layers and sound together.</p>
+      <ul><li><a href="https://huggingface.co/datasets/guangzhaoli/DragAV-500K">DragAV-500K dataset</a></li><li><a href="#layert2v">VidLayer dataset</a></li></ul></article>
+    <article><a class="spot" data-kinds="rs" href="#work" tabindex="-1" aria-hidden="true"></a><h3>Post-training</h3><p>Reward alignment and distillation that raise quality without narrowing what a model can draw.</p>
+      <ul><li><a href="#rewardflow">RewardFlow</a></li><li><a href="#step-opd">STEP-OPD</a></li></ul></article>
+    <article><a class="spot" data-kinds="dl" href="#work" tabindex="-1" aria-hidden="true"></a><h3>Controllable generation</h3><p>Point paths, layers and masks as direct inputs, so a scene follows more than a sentence.</p>
+      <ul><li><a href="#dragav">DragAV</a></li><li><a href="#layert2v">LayerT2V</a></li></ul></article>
+    <article><a class="spot" data-kinds="fi" href="#work" tabindex="-1" aria-hidden="true"></a><h3>Editing and downstream tasks</h3><p>Changing one thing in an image or a clip while everything around it stays put.</p>
+      <ul><li><a href="#insertfuse">InsertFuse</a></li><li><a href="#flowdirector">FlowDirector</a></li></ul></article>
+  </div>
+</section>
+</div>
+<span id="research"></span>
+</div>
+
+
+<div id="work">
+<section class="band drag" id="dragav">
+  <div class="say">
+    <h2>DragAV</h2>
+    <p class="claim">Draw where things move. The picture and the sound both follow.</p>
+    <p>Motion paths are given to the video and audio branches in a form each can use, so what you hear stays in time with what moves.</p>
+    <dl>
+      <div><dt>Trajectory error</dt><dd>7.65 px</dd><dd class="vs">Wan-Move, next best: 17.21 px</dd></div>
+      <div><dt>User study wins</dt><dd>78.4%</dd><dd class="vs">24 people, 50 samples per baseline</dd></div>
+    </dl>
+    <p class="links"><a href="https://drag-av.github.io/">Project</a><a href="https://arxiv.org/abs/2612.34078">Paper</a><a href="https://github.com/guangzhaoli/DragAV">Code</a><a href="https://huggingface.co/guangzhaoli/DragAV">Model</a></p>
+  </div>
+  <div class="show">
+    <div class="film">
+      <video id="dragVideo" muted loop playsinline preload="metadata" poster="media/snd_drum.webp" src="media/snd_drum.mp4" aria-label="Generated video with its input motion paths drawn on top"></video>
+      <canvas id="paths" width="1408" height="768" aria-hidden="true"></canvas>
+      <button id="sound" type="button" aria-pressed="false">Turn sound on</button>
+    </div>
+    <canvas id="wave" role="img" aria-label="Loudness of the generated audio over time"></canvas>
+    <div class="tabs" id="dragTabs" role="group" aria-label="Choose a DragAV clip"></div>
+  </div>
+</section>
+
+<section class="band layer" id="layert2v">
+  <div class="say">
+    <h2>LayerT2V</h2>
+    <p class="claim">A text prompt in, an editable stack of video layers out.</p>
+    <p>One inference pass produces the full video, a clean background, and foregrounds with alpha mattes. ICML 2026.</p>
+    <label for="pull">Pull the layers apart</label>
+    <input id="pull" type="range" min="0" max="100" value="78">
+    <p class="links"><a href="https://layert2v.github.io/">Project</a><a href="https://arxiv.org/abs/2508.04228">Paper</a><a href="https://github.com/guangzhaoli/LayerT2V">Code</a></p>
+  </div>
+  <div class="show"><div class="stack" id="stack">
+    <figure><img src="media/layer-bg.webp" width="672" height="384" alt="Background layer: a farm fence at sunset with no character"><figcaption>Background</figcaption></figure>
+    <figure><img src="media/layer-mask.webp" width="672" height="384" alt="Alpha matte of the chicken"><figcaption>Alpha matte</figcaption></figure>
+    <figure><img src="media/layer-fg.webp" width="672" height="384" alt="Foreground layer: a cartoon chicken on transparency"><figcaption>Foreground</figcaption></figure>
+  </div></div>
+</section>
+
+<section class="band insert" id="insertfuse">
+  <div class="say">
+    <h2>InsertFuse</h2>
+    <p class="claim">Give it an object and a hole. It works out the rest.</p>
+    <p>Separate experts learn accessories, animals, garments, objects and people. Their skills are then distilled into one model.</p>
+    <button id="all" type="button">Insert all six</button>
+    <p class="links"><a href="https://insertfuse.github.io/">Project</a><a href="https://arxiv.org/abs/2608.06490">Paper</a><a href="https://github.com/guangzhaoli/InsertFuse">Code</a><a href="https://huggingface.co/guangzhaoli/InsertFuse">Weights</a></p>
+  </div>
+  <div class="show tiles" id="tiles"></div>
+</section>
+
+<section class="band edit" id="flowdirector">
+  <div class="say">
+    <h2>FlowDirector</h2>
+    <p class="claim">Rewrite the subject. Leave the rest of the shot alone.</p>
+    <p>Video editing from a text prompt, with no training and no inversion. The source clip is steered straight toward the new description, and attention masks hold the background in place. CVPR 2026.</p>
+    <p class="links"><a href="https://flowdirector-edit.github.io/">Project</a><a href="https://openaccess.thecvf.com/content/CVPR2026/html/Li_FlowDirector_Training-Free_Flow_Steering_for_Precise_Text-to-Video_Editing_CVPR_2026_paper.html">Paper</a><a href="https://github.com/Westlake-AGI-Lab/FlowDirector">Code</a></p>
+  </div>
+  <div class="show">
+    <div class="quad"><video id="editVideo" muted loop playsinline preload="metadata" poster="media/edit-zoo.jpg" src="media/edit-zoo.mp4" aria-label="A source clip and three edits of it, playing in sync"></video><div id="editNames"></div></div>
+    <div class="tabs" id="editTabs" role="group" aria-label="Choose a FlowDirector clip"></div>
+  </div>
+</section>
+
+<section class="band reward" id="rewardflow">
+  <div class="say">
+    <h2>RewardFlow</h2>
+    <p class="claim">Better aligned, and still full of different answers.</p>
+    <p>Reinforcement learning on a single score pulls a model toward a few favourites. RewardFlow matches a distribution of rewards, so many good images can win.</p>
+    <dl>
+      <div><dt>Diversity (DreamSim)</dt><dd>0.196</dd><dd class="vs">Flow-GRPO: 0.163</dd></div>
+      <div><dt>FID, lower is better</dt><dd>22.7</dd><dd class="vs">Flow-GRPO: 34.0</dd></div>
+    </dl>
+    <p class="links"><a href="https://guangzhaoli.github.io/RewardFlow-homepage/">Project</a></p>
+  </div>
+  <div class="show">
+    <div class="tabs" id="rewardTabs" role="group" aria-label="Choose a prompt"></div>
+    <div id="rewardRows"></div>
+  </div>
+</section>
+
+<section class="band step" id="step-opd">
+  <div class="say">
+    <h2>STEP-OPD</h2>
+    <p class="claim">A student that goes past its teachers.</p>
+    <p>Several specialised image models are distilled into one. The target is set beyond each teacher, and the student also learns how features change from block to block.</p>
+    <dl><div><dt>GenEval</dt><dd>0.961</dd><dd class="vs">DiffusionOPD: 0.927</dd></div></dl>
+    <p class="links"><a href="https://stepopd.github.io/">Project</a><a href="https://arxiv.org/abs/2608.04887">Paper</a><a href="https://github.com/LiangrunFlora/STEP-OPD">Code</a></p>
+  </div>
+  <div class="show grid" id="stepGrid"></div>
+</section>
+</div>
+
+<section class="papers" id="papers">
+  <h2>Papers</h2>
+  <ol id="paperList"></ol>
+</section>
+</main>
+
+<footer class="end">
+  <div class="bye">
+    <p>Code, weights and new papers are posted on <a href="https://github.com/fingo-gen" data-org>GitHub</a>.</p>
+    <nav aria-label="Footer"><a href="#research">Research</a><a href="#work">Work</a><a href="#papers">Papers</a><a href="#top">Back to top</a></nav>
+  </div>
+  <div class="mark" role="img" aria-label="Fingo"><span>F</span><span>i</span><span>n</span><span>g</span><span>o</span></div>
+</footer>
+<script src="js/flow.js"></script>
+<script src="js/motion-data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/scenes.js"></script>
+</body>
+</html>
