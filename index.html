@@ -18,8 +18,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,300..900&display=swap">
-<link rel="stylesheet" href="css/style.css?v=c0ae9806">
-<link rel="stylesheet" href="css/motion.css?v=6ec86aaa">
+<link rel="stylesheet" href="css/style.css?v=4fc388fd">
+<link rel="stylesheet" href="css/motion.css?v=509d90c2">
 </head>
 <body>
 <a class="skip" href="#work">Skip to work</a>
@@ -139,8 +139,12 @@
     <p class="links"><a href="https://guangzhaoli.github.io/RewardFlow-homepage/">Project</a></p>
   </div>
   <div class="show">
-    <div class="tabs" id="rewardTabs" role="group" aria-label="Choose a prompt"></div>
-    <div id="rewardRows"></div>
+    <div class="fan" id="fan"></div>
+    <div class="deal">
+      <div class="tabs" id="fanTabs" role="group" aria-label="Choose a prompt"></div>
+      <div class="tabs" id="fanSide" role="group" aria-label="Choose a method"></div>
+    </div>
+    <p class="prompt" id="fanPrompt"></p>
   </div>
 </section>
 
@@ -149,10 +153,15 @@
     <h2>STEP-OPD</h2>
     <p class="claim">A student that goes past its teachers.</p>
     <p>Several specialised image models are distilled into one. The target is set beyond each teacher, and the student also learns how features change from block to block.</p>
-    <dl><div><dt>GenEval</dt><dd>0.961</dd><dd class="vs">DiffusionOPD: 0.927</dd></div></dl>
+    <dl>
+      <div><dt>GenEval</dt><dd>0.961</dd><dd class="vs">Its teacher: 0.935</dd></div>
+      <div><dt>Text accuracy (OCR)</dt><dd>0.946</dd><dd class="vs">Its teacher: 0.938</dd></div>
+    </dl>
     <p class="links"><a href="https://stepopd.github.io/">Project</a><a href="https://arxiv.org/abs/2608.04887">Paper</a><a href="https://github.com/LiangrunFlora/STEP-OPD">Code</a></p>
   </div>
-  <div class="show grid" id="stepGrid"></div>
+  <div class="show">
+    <div class="stairs" id="stairs"></div>
+  </div>
 </section>
 
 <section class="band sketch" id="sketch-then-paint">
@@ -209,7 +218,7 @@
 </footer>
 <script src="js/flow.js?v=9c639f1e"></script>
 <script src="js/motion-data.js?v=14d60c5c"></script>
-<script src="js/main.js?v=8967f8f7"></script>
+<script src="js/main.js?v=6abaa255"></script>
 <script src="js/scenes.js?v=1152dd08"></script>
 </body>
 </html>

@@ -107,24 +107,50 @@ const insert = () => {
 };
 insert();
 
-/* ---------- RewardFlow：同一提示词的多样性 ---------- */
+/* 提前下载并解码一组图片，返回完成的 Promise */
+const ready = urls => Promise.all(urls.map(u => { const i = new Image(); i.src = u; return i.decode().catch(() => {}); }));
+/* 离视口还有两屏时执行一次 */
+const near = (el, fn) => { const io = new IntersectionObserver(e => { if (e[e.length - 1].isIntersecting) { io.disconnect(); fn(); } }, { rootMargin: "200% 0px" }); io.observe(el); };
+
+/* ---------- RewardFlow：同一提示词的四个结果像一手牌展开，翻面是 Flow-GRPO ---------- */
 const reward = () => {
-  const SETS = [["fox", "Steampunk fox"], ["mountain", "Alpine lake"], ["koala", "Koala plush"]];
-  const show = i => {
-    const [k, name] = SETS[i];
-    $("rewardRows").innerHTML = [["flow", "Flow-GRPO, three samples"], ["reward", "RewardFlow, three samples"]].map(([m, title]) =>
-      `<div class="row"><p>${title}</p><div>${[1, 2, 3].map(n => `<img src="media/reward-${k}-${m}-${n}.webp" width="560" height="560" alt="${name}, sample ${n}">`).join("")}</div></div>`).join("");
+  const SETS = [["church", "Night church", "Milky Way galaxy illuminates the night sky above a quaint stone church with a pointed steeple…"], ["guitar", "Guitar", "Mayones Jabba 5 Custom Amazakoe from the Master Builder Collection 2014…"], ["clock", "Clock tower", "Time blossoms into serenity as a clocktower emerges from the clouds…"]];
+  const fan = $("fan"), url = (k, m, n) => `media/fan-${k}-${m}-${n}.webp`, N = [1, 2, 3, 4];
+  fan.innerHTML = N.map(() => `<div class="card"><div><img width="330" height="512"><img width="330" height="512"></div></div>`).join("");
+  const cards = [...fan.children]; let turn = 0;
+  const files = k => N.flatMap(n => [url(k, "reward", n), url(k, "flow", n)]);
+  const fill = i => {
+    const [k, name, text] = SETS[i];
+    cards.forEach((c, n) => { const [a, b] = c.querySelectorAll("img"); a.src = url(k, "reward", n + 1); a.alt = `${name}, RewardFlow sample ${n + 1}`; b.src = url(k, "flow", n + 1); b.alt = `${name}, Flow-GRPO sample ${n + 1}`; });
+    $("fanPrompt").textContent = `One prompt, four samples: “${text}”`;
   };
-  group($("rewardTabs"), SETS.map(s => s[1]), (i, set) => { set(i); show(i); });
-  show(0);
+  const side = back => { fan.classList.toggle("back", back); cards.forEach(c => c.querySelectorAll("img").forEach((m, n) => (m.ariaHidden = (n === 1) !== back))); };
+  // 换提示词：先收拢，图片解码好了再展开
+  group($("fanTabs"), SETS.map(s => s[1]), async (i, set) => {
+    const mine = ++turn; set(i); fan.classList.add("shut");
+    await Promise.all([ready(files(SETS[i][0])), new Promise(r => setTimeout(r, calm.matches ? 0 : 340))]);
+    if (mine === turn) { fill(i); fan.classList.remove("shut"); }
+  });
+  group($("fanSide"), ["RewardFlow", "Flow-GRPO"], (i, set) => { set(i); side(i === 1); });
+  near(fan, () => { fill(0); ready(SETS.flatMap(s => files(s[0]))); });
+  side(false);
 };
 reward();
 
-/* ---------- STEP-OPD ---------- */
-const PROMPTS = [["weird", "A cat with a thought bubble saying “this is so weird”"], ["tower", "Toronto with the text “the cn tower”"], ["sofa", "A gray tabby kitten on the back of a dark blue sofa"], ["tall", "A sketch of a skyscraper"]];
-$("stepGrid").innerHTML = [["base", "SD3.5-M, before distillation"], ["opd", "DiffusionOPD"], ["step", "STEP-OPD"]].map(([m, title]) =>
-  `<h3>${title}</h3>` + PROMPTS.map(([k, p]) => `<img class="${m === "step" ? "ours" : ""}" loading="lazy" src="media/step-${k}-${m}.webp" width="242" height="242" alt="${title}: ${p}">`).join("")).join("") +
-  PROMPTS.map(([, p]) => `<p>${p}</p>`).join("");
+/* ---------- STEP-OPD：三位老师是三级台阶，学生站在最上面 ---------- */
+const stairs = () => {
+  const SETS = [["cat", "Cat", "A cartoon of a cat with a thought bubble saying “this is so weird”."], ["tower", "CN Tower", "The city of toronto as seen from an airplane… with the text “the cn tower” in comic sans."], ["kitten", "Kitten", "A gray tabby kitten is laying down on the back of a dark blue sofa."], ["desk", "Desk", "Minimal desk setup."]];
+  const WHO = [["gen", "Composition"], ["ocr", "Text"], ["aes", "Aesthetics"], ["step", "STEP-OPD student"]];
+  const root = $("stairs"), url = (k, m) => `media/stair-${k}-${m}.webp`; let turn = 0;
+  root.innerHTML = `<div class="ask"><h3>Three teachers, one skill each</h3><p id="stairPrompt"></p></div>` +
+    WHO.map(([m, name]) => `<figure class="${m}"><img width="420" height="420"><figcaption>${name}</figcaption></figure>`).join("") +
+    `<div class="tabs" id="stairTabs" role="group" aria-label="Choose a prompt"></div>`;
+  const pics = [...root.querySelectorAll("img")];
+  const fill = i => { const [k, name, text] = SETS[i]; pics.forEach((p, n) => { p.src = url(k, WHO[n][0]); p.alt = `${name}, ${WHO[n][1]}${n < 3 ? " teacher" : ""}`; }); $("stairPrompt").textContent = text; };
+  group($("stairTabs"), SETS.map(s => s[1]), async (i, set) => { const mine = ++turn; set(i); await ready(WHO.map(w => url(SETS[i][0], w[0]))); if (mine === turn) fill(i); });
+  near(root, () => { fill(0); ready(SETS.flatMap(s => WHO.map(w => url(s[0], w[0])))); });
+};
+stairs();
 
 /* ---------- Sketch Then Paint：线稿铺在底色上，画笔扫过的地方变成上色稿 ---------- */
 const easel = () => {
