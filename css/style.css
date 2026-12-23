@@ -100,6 +100,26 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 .grid p{font-size:14px;line-height:1.35}
 .grid .ours{box-shadow:0 0 0 4px var(--ink)}
 
+.sketch{background:#f58549}
+.strip{display:flex;gap:6px;height:clamp(300px,31vw,460px)}
+.strip button{flex:1 1 0;position:relative;padding:0;border-radius:10px;overflow:hidden;background:var(--ink);transition:flex-grow .5s cubic-bezier(.2,.7,.2,1)}
+.strip button[aria-pressed=true]{flex-grow:9}
+.strip img{position:absolute;top:0;left:50%;height:100%;width:auto;max-width:none;aspect-ratio:1;translate:-34% 0;transition:translate .5s cubic-bezier(.2,.7,.2,1)}
+.strip [aria-pressed=true] img{translate:-50% 0}
+.now{margin-top:14px}.now b{margin-right:.5em}
+
+.place{background:#0f4f4a;color:#fff;--on:#fff;--off:#0f4f4a}
+.desk{position:relative;aspect-ratio:1248/693;border-radius:var(--r);overflow:hidden;margin-bottom:14px;background:#eee;color:var(--ink)}
+.desk>img,.desk svg{position:absolute;inset:0;width:100%;height:100%}
+.desk .put{opacity:0;transition:opacity .45s}.desk .put.on{opacity:1}
+.desk path{cursor:pointer;fill-opacity:.62;stroke:#fff;stroke-width:3;stroke-dasharray:10 8;transition:opacity .35s,fill-opacity .2s}
+.desk path:hover{fill-opacity:.85}.desk.done path{opacity:0}.desk.done path:hover{opacity:.7}
+.desk figure{position:absolute;left:2%;bottom:3.5%;width:17%;background:#fff;padding:5px;border-radius:10px;box-shadow:0 6px 20px rgb(0 0 0/.22)}
+.desk figure img{width:100%;height:auto;border-radius:6px}
+.desk figcaption{font-size:14px;font-weight:600;line-height:1.2;text-align:center;padding:5px 0 2px}
+.place .tabs button{display:flex;align-items:center;gap:9px}
+.place .tabs i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1.5px #fff}
+
 /* papers */
 .papers{padding:clamp(56px,8vw,120px) var(--pad)}
 .papers ol{margin-top:clamp(24px,3vw,44px)}
@@ -124,6 +144,10 @@ footer{padding:40px var(--pad) 0;background:#fff;overflow:hidden}
   .areas{grid-template-columns:minmax(0,1fr);gap:28px}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .grid{gap:6px}.grid p{font-size:13px}
+  /* 手机上竖条太窄点不准：大图在上，其余七格排成一行 */
+  .strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));height:auto}
+  .strip button{height:52px;order:1}.strip button[aria-pressed=true]{grid-column:1/-1;order:0;height:auto;aspect-ratio:1}
+  .desk figure{padding:3px}.desk figcaption{display:none}
   .stack figure{width:80%}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}

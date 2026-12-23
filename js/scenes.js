@@ -24,11 +24,20 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   let touched = false; [...tiles, document.getElementById("all")].forEach(b => b.addEventListener("click", () => { touched = true; }, true));
   tiles.forEach(b => b.setAttribute("aria-pressed", false));
 
+  /* Sketch Then Paint：八个步骤跟着滚动走；A²-Edit：先露出几个圈，再把小狗放进第一个。用户一碰就交给用户 */
+  const strip = document.getElementById("strip"), desk = document.getElementById("desk"); let at = -1, hands = false, placed = false;
+  strip.addEventListener("click", () => { hands = true; }, true);
+  strip.dispatchEvent(new CustomEvent("step", { detail: 0 }));
+  [desk, document.getElementById("deskTabs")].forEach(el => el.addEventListener("click", () => { placed = true; }, true));
+  desk.dispatchEvent(new CustomEvent("spot", { detail: null }));
+
   all(".show").forEach(el => {
     const set = vars(el), band = el.parentElement.id;
     add(el, .98, band === "flowdirector" ? .16 : .26, t => {
       set(t);
       if (band === "layert2v" && mine) { const v = .78 * ease((t - .25) / .75); stack.style.setProperty("--p", v.toFixed(4)); pull.value = Math.round(v * 100); }
+      if (band === "sketch-then-paint" && !hands) { const i = Math.min(7, Math.floor(clamp((t - .3) / .66) * 8)); if (i !== at) { at = i; strip.dispatchEvent(new CustomEvent("step", { detail: i })); } }
+      if (band === "a2-edit" && t > .92 && !placed) { placed = true; setTimeout(() => desk.classList.contains("done") || desk.dispatchEvent(new CustomEvent("spot", { detail: "plant" })), 700); }
       if (band === "insertfuse" && t > .8 && !dropped && !touched) drop();
     });
   });

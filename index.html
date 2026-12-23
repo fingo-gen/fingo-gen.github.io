@@ -52,11 +52,11 @@
     <article><a class="spot" data-kinds="dl" href="#work" tabindex="-1" aria-hidden="true"></a><h3>Pre-training</h3><p>Data and backbones that let one model learn appearance, motion, layers and sound together.</p>
       <ul><li><a href="https://huggingface.co/datasets/guangzhaoli/DragAV-500K">DragAV-500K dataset</a></li><li><a href="#layert2v">VidLayer dataset</a></li></ul></article>
     <article><a class="spot" data-kinds="rs" href="#work" tabindex="-1" aria-hidden="true"></a><h3>Post-training</h3><p>Reward alignment and distillation that raise quality without narrowing what a model can draw.</p>
-      <ul><li><a href="#rewardflow">RewardFlow</a></li><li><a href="#step-opd">STEP-OPD</a></li><li><a href="https://arxiv.org/abs/2605.16842">HT-GRPO</a></li></ul></article>
+      <ul><li><a href="#rewardflow">RewardFlow</a></li><li><a href="#step-opd">STEP-OPD</a></li><li><a href="#sketch-then-paint">Sketch Then Paint</a></li></ul></article>
     <article><a class="spot" data-kinds="dl" href="#work" tabindex="-1" aria-hidden="true"></a><h3>Controllable generation</h3><p>Point paths, layers and masks as direct inputs, so a scene follows more than a sentence.</p>
       <ul><li><a href="#dragav">DragAV</a></li><li><a href="#layert2v">LayerT2V</a></li></ul></article>
     <article><a class="spot" data-kinds="fi" href="#work" tabindex="-1" aria-hidden="true"></a><h3>Editing and downstream tasks</h3><p>Changing one thing in an image or a clip while everything around it stays put.</p>
-      <ul><li><a href="#insertfuse">InsertFuse</a></li><li><a href="#flowdirector">FlowDirector</a></li><li><a href="https://huayu-zheng.github.io/a2edit-project-page/">A²-Edit</a></li></ul></article>
+      <ul><li><a href="#insertfuse">InsertFuse</a></li><li><a href="#flowdirector">FlowDirector</a></li><li><a href="#a2-edit">A²-Edit</a></li></ul></article>
   </div>
 </section>
 </div>
@@ -153,6 +153,40 @@
     <p class="links"><a href="https://stepopd.github.io/">Project</a><a href="https://arxiv.org/abs/2608.04887">Paper</a><a href="https://github.com/LiangrunFlora/STEP-OPD">Code</a></p>
   </div>
   <div class="show grid" id="stepGrid"></div>
+</section>
+
+<section class="band sketch" id="sketch-then-paint">
+  <div class="say">
+    <h2>Sketch Then Paint</h2>
+    <p class="claim">Settle the layout first. Then fill in the detail.</p>
+    <p>Masked image models reveal a picture a few tokens at a time, and the early ones decide where everything goes. HT-GRPO trains them in that order and gives the early tokens more of the credit. NeurIPS 2026.</p>
+    <dl>
+      <div><dt>GenEval</dt><dd>0.92</dd><dd class="vs">MaskGRPO, next best: 0.88</dd></div>
+      <div><dt>GenEval counting</dt><dd>0.94</dd><dd class="vs">Before training: 0.70</dd></div>
+    </dl>
+    <p class="links"><a href="https://arxiv.org/abs/2605.16842">Paper</a><a href="https://github.com/Alpha-VLLM/Lumina-DiMOO/tree/main/ht_grpo">Code</a></p>
+  </div>
+  <div class="show">
+    <div class="strip" id="strip" role="group" aria-label="One image forming over eight steps"></div>
+    <p class="now" id="stripNow"></p>
+  </div>
+</section>
+
+<section class="band place" id="a2-edit">
+  <div class="say">
+    <h2>A²-Edit</h2>
+    <p class="claim">Circle a spot, roughly. The object settles in.</p>
+    <p>One reference picture and a loose mask are enough. Training moves from exact outlines to plain boxes, so the mask can be careless. ECCV 2026.</p>
+    <dl>
+      <div><dt>Subject match, rough mask</dt><dd>62.3</dd><dd class="vs">DINO-I. ACE++, next best: 56.7</dd></div>
+      <div><dt>Training pairs</dt><dd>500,104</dd><dd class="vs">UniEdit-500K, 209 subcategories</dd></div>
+    </dl>
+    <p class="links"><a href="https://huayu-zheng.github.io/a2edit-project-page/">Project</a><a href="https://arxiv.org/abs/2603.10685">Paper</a><a href="https://github.com/huayu-zheng/A2Edit">Code</a><a href="https://huggingface.co/zhenghuayu/ASqureEdit">Weights</a></p>
+  </div>
+  <div class="show">
+    <div class="desk" id="desk"></div>
+    <div class="tabs" id="deskTabs" role="group" aria-label="Choose where the puppy goes"></div>
+  </div>
 </section>
 </div>
 

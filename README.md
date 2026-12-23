@@ -12,6 +12,6 @@ python3 -m http.server 4173
 - `js/scenes.js`: transitions between sections and the footer wordmark
 - `js/main.js`: demo content, paper list (`PAPERS`), organization link (`ORG`)
 - `js/motion-data.js`: DragAV point paths and audio levels, taken from the DragAV project page
-- `media/`: clips and images from the FlowDirector, DragAV, LayerT2V, InsertFuse, RewardFlow and STEP-OPD project pages; `og.jpg` is the link preview
+- `media/`: clips and images from the FlowDirector, DragAV, LayerT2V, InsertFuse, RewardFlow and STEP-OPD project pages, and from the Sketch Then Paint and A²-Edit papers; `og.jpg` is the link preview
 
 To publish on GitHub Pages, push these files to `fingo-gen/fingo-gen.github.io`.

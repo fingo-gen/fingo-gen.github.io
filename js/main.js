@@ -123,6 +123,52 @@ $("stepGrid").innerHTML = [["base", "SD3.5-M, before distillation"], ["opd", "Di
   `<h3>${title}</h3>` + PROMPTS.map(([k, p]) => `<img class="${m === "step" ? "ours" : ""}" loading="lazy" src="media/step-${k}-${m}.webp" width="242" height="242" alt="${title}: ${p}">`).join("")).join("") +
   PROMPTS.map(([, p]) => `<p>${p}</p>`).join("");
 
+/* ---------- Sketch Then Paint：同一张图的八个生成步骤，选中的一格展开 ---------- */
+const sketch = () => {
+  const strip = $("strip");
+  strip.innerHTML = Array.from({ length: 8 }, (_, i) => `<button type="button" aria-label="Step ${i + 1}"><img loading="lazy" src="media/sketch-${i + 1}.webp" width="512" height="512" alt="Two brown bears, step ${i + 1} of 8"></button>`).join("");
+  const steps = [...strip.children];
+  const show = i => {
+    steps.forEach((b, n) => b.setAttribute("aria-pressed", n === i));
+    $("stripNow").innerHTML = `<b>Step ${i + 1} of 8</b> ${i < 3 ? "Early tokens set the layout." : "Later tokens add the detail."}`;
+  };
+  steps.forEach((b, i) => {
+    b.addEventListener("click", () => show(i));
+    // 只认鼠标真的在动；页面滚过鼠标底下时不打断
+    b.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && (e.movementX || e.movementY) && b.getAttribute("aria-pressed") !== "true") b.click(); });
+  });
+  strip.addEventListener("step", e => show(e.detail));   // scenes.js 随滚动推进
+  show(7);
+};
+sketch();
+
+/* ---------- A²-Edit：点一个粗略的圈，小狗就出现在那里；再点一次拿走 ---------- */
+const place = () => {
+  const SPOTS = [["plant", "By the plant", "#ff8c96"], ["under", "Under the desk", "#5fe0da"], ["wide", "Wide mask", "#ffd84a"], ["small", "Tight mask", "#7da2ff"]];
+  const MASKS = {
+    wide: "M1172 302Q1182 316 1181 331Q1181 347 1167 359Q1154 371 1135 376Q1117 382 1104 386Q1091 390 1080 392Q1069 395 1059 396Q1050 397 1041 398Q1033 399 1025 399Q1017 400 1010 400Q1003 401 995 401Q988 401 980 400Q972 400 963 400Q954 400 943 399Q933 399 921 396Q910 394 896 389Q883 385 869 377Q856 369 847 357Q839 345 835 330Q831 316 834 301Q837 287 848 275Q860 264 873 256Q886 248 898 243Q911 239 922 235Q933 232 943 231Q953 230 962 229Q971 228 979 228Q987 228 995 228Q1003 229 1010 228Q1018 228 1026 229Q1034 230 1042 232Q1050 234 1059 235Q1069 237 1079 240Q1089 243 1101 247Q1114 251 1128 258Q1143 265 1152 276Q1162 288 1172 302Z",
+    small: "M1131 289Q1134 300 1135 311Q1137 323 1135 335Q1133 347 1125 356Q1118 366 1108 372Q1098 379 1085 380Q1073 382 1063 383Q1053 385 1044 385Q1035 385 1027 384Q1019 384 1011 382Q1004 381 997 379Q990 377 984 374Q978 371 971 369Q965 367 958 364Q952 362 944 359Q937 356 929 352Q921 348 910 343Q900 338 888 330Q876 322 869 311Q863 300 863 287Q864 275 870 264Q876 253 886 245Q896 237 905 231Q914 225 925 222Q937 220 947 219Q957 219 966 219Q975 220 982 221Q990 222 997 223Q1004 224 1010 225Q1017 227 1024 226Q1031 226 1038 227Q1045 229 1053 230Q1061 232 1069 234Q1078 237 1087 241Q1097 246 1105 253Q1114 260 1121 269Q1128 278 1131 289Z",
+    plant: "M618 356Q629 371 636 389Q643 408 643 427Q644 447 637 465Q631 484 616 497Q601 510 580 514Q559 518 539 517Q519 516 502 512Q485 509 472 506Q459 504 447 500Q435 497 424 493Q414 490 404 485Q395 481 386 477Q377 473 368 467Q359 462 350 456Q342 450 332 443Q323 436 313 427Q304 419 292 408Q281 398 267 384Q253 371 236 352Q220 333 217 312Q214 291 223 272Q232 254 250 242Q268 231 292 231Q317 231 337 233Q357 236 372 239Q388 242 400 244Q413 247 424 249Q435 252 445 255Q455 259 464 262Q474 265 483 269Q492 273 502 276Q512 280 522 285Q532 290 542 296Q553 303 566 311Q579 319 593 330Q607 341 618 356Z",
+    under: "M1178 585Q1182 601 1183 617Q1185 633 1185 650Q1186 668 1173 680Q1160 693 1135 693Q1110 693 1094 693Q1078 693 1066 693Q1054 693 1044 693Q1034 693 1025 692Q1017 692 1009 692Q1001 693 993 692Q985 692 976 692Q967 693 957 693Q948 693 936 693Q924 693 907 693Q891 693 866 693Q841 693 825 681Q810 670 810 652Q811 634 811 617Q812 601 819 585Q826 570 837 557Q849 545 861 536Q873 527 886 521Q899 515 910 511Q922 507 931 502Q941 498 951 496Q962 495 971 492Q981 490 991 489Q1001 489 1011 489Q1021 489 1031 489Q1041 490 1052 491Q1063 493 1075 495Q1087 498 1099 503Q1112 508 1126 514Q1140 520 1150 531Q1161 542 1168 556Q1175 570 1178 585Z",
+  };
+  const desk = $("desk"), tabs = $("deskTabs");
+  desk.innerHTML = `<img src="media/a2-desk.webp" width="1248" height="693" loading="lazy" alt="A wooden desk with a plant and a mug">` +
+    SPOTS.map(([k, name]) => `<img class="put" data-spot="${k}" src="media/a2-${k}.webp" width="1248" height="693" loading="lazy" alt="The same desk with the puppy added: ${name.toLowerCase()}">`).join("") +
+    `<svg viewBox="0 0 1248 693" aria-hidden="true">${SPOTS.map(([k, , c]) => `<path data-spot="${k}" fill="${c}" d="${MASKS[k]}"/>`).join("")}</svg>` +
+    `<figure><img src="media/a2-puppy.webp" width="360" height="426" loading="lazy" alt="Reference picture: a cream puppy"><figcaption>Reference</figcaption></figure>`;
+  tabs.innerHTML = SPOTS.map(([k, name, c]) => `<button type="button" data-spot="${k}"><i style="background:${c}"></i>${name}</button>`).join("");
+  let at = null;
+  const show = k => {
+    at = k; desk.classList.toggle("done", !!k);
+    desk.querySelectorAll(".put").forEach(p => { p.classList.toggle("on", p.dataset.spot === k); p.ariaHidden = p.dataset.spot !== k; });
+    [...tabs.children].forEach(b => b.setAttribute("aria-pressed", b.dataset.spot === k));
+  };
+  [desk, tabs].forEach(el => el.addEventListener("click", e => { const t = e.target.closest("path,button"); if (t) show(t.dataset.spot === at ? null : t.dataset.spot); else if (el === desk) show(null); }));
+  desk.addEventListener("spot", e => show(e.detail));
+  show("plant");
+};
+place();
+
 /* ---------- 论文列表 ---------- */
 const PAPERS = [
   ["DragAV: Motion-Controllable Joint Audio-Video Generation", "Guangzhao Li, Jiaming Wang, Huayu Zheng, Qingyan Wei, Xiufeng Song, Yunan Ding, Chaoyang Zhang, Xiaohong Liu", "arXiv, 2026", { Project: "https://drag-av.github.io/", Paper: "https://arxiv.org/abs/2612.34078", Code: "https://github.com/guangzhaoli/DragAV" }],
