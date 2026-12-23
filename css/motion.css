@@ -23,6 +23,7 @@
 .open.on .spot{display:block;aspect-ratio:16/9;margin-bottom:20px;border-radius:14px}
 .areas article>:not(.spot){opacity:var(--t,1);translate:0 calc((1 - var(--t,1))*26px)}
 .areas{margin-top:0}
+@media(min-width:561px){.areas ul{box-sizing:border-box;min-height:calc(4.5em + 34px)}}   /* 留三行，各列的链接从同一行开始 */
 @media(max-width:800px){#head{width:14px;height:14px;margin:-7px;box-shadow:0 0 0 4px #fff}#head span{display:none}.lead{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.open.on .areas article{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:16px;align-items:start}.open.on .areas h3{margin-bottom:6px}.open.on .areas article>:not(.spot){grid-column:2}.open.on .spot{grid-row:1/4;aspect-ratio:1;margin:0}.open.on .areas ul{padding-top:8px}}
 
