@@ -101,10 +101,10 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 .grid .ours{box-shadow:0 0 0 4px var(--ink)}
 
 .sketch{background:#f58549}
-.strip{display:flex;gap:6px;height:clamp(300px,31vw,460px)}
+.strip{display:flex;gap:6px;height:clamp(300px,31vw,600px)}
 .strip button{flex:1 1 0;position:relative;padding:0;border-radius:10px;overflow:hidden;background:var(--ink);transition:flex-grow .5s cubic-bezier(.2,.7,.2,1)}
 .strip button[aria-pressed=true]{flex-grow:9}
-.strip img{position:absolute;top:0;left:50%;height:100%;width:auto;max-width:none;aspect-ratio:1;translate:-34% 0;transition:translate .5s cubic-bezier(.2,.7,.2,1)}
+.strip img{position:absolute;top:0;left:50%;height:100%;width:auto;min-width:100%;max-width:none;aspect-ratio:1;object-fit:cover;object-position:50% 20%;translate:-34% 0;transition:translate .5s cubic-bezier(.2,.7,.2,1)}
 .strip [aria-pressed=true] img{translate:-50% 0}
 .now{margin-top:14px}.now b{margin-right:.5em}
 

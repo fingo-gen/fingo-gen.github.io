@@ -20,6 +20,9 @@ const group = (root, items, pick, first = 0) => {
 /* 只在进入视口时播放 */
 const onScreen = (el, fn) => new IntersectionObserver(e => fn(e[e.length - 1].isIntersecting), { rootMargin: "80px" }).observe(el);
 
+/* 离视口还有两屏时就下载并解码，切换时不会先露出黑块 */
+const early = el => { const io = new IntersectionObserver(e => { if (!e[e.length - 1].isIntersecting) return; io.disconnect(); el.querySelectorAll("img").forEach(i => { i.loading = "eager"; i.decode().catch(() => {}); }); }, { rootMargin: "200% 0px" }); io.observe(el); };
+
 /* ---------- FlowDirector：一段源视频和三种编辑，四格同步播放 ---------- */
 const edits = () => {
   const CLIPS = [["edit-zoo", "Zoo walk", ["Source: brown bear", "Panda", "Lion", "Dinosaur"]], ["edit-hat", "Witch hat", ["Source: puppy", "Guinea pig", "Cat", "Koala"]]];
@@ -139,6 +142,7 @@ const sketch = () => {
   });
   strip.addEventListener("step", e => show(e.detail));   // scenes.js 随滚动推进
   show(7);
+  early(strip);
 };
 sketch();
 
@@ -166,6 +170,7 @@ const place = () => {
   [desk, tabs].forEach(el => el.addEventListener("click", e => { const t = e.target.closest("path,button"); if (t) show(t.dataset.spot === at ? null : t.dataset.spot); else if (el === desk) show(null); }));
   desk.addEventListener("spot", e => show(e.detail));
   show("plant");
+  early(desk);
 };
 place();
 
