@@ -14,4 +14,6 @@ python3 -m http.server 4173
 - `js/motion-data.js`: DragAV point paths and audio levels, taken from the DragAV project page
 - `media/`: clips and images from the FlowDirector, DragAV, LayerT2V, InsertFuse, RewardFlow and STEP-OPD project pages, and from the Sketch Then Paint and A²-Edit papers; `og.jpg` is the link preview
 
+After changing anything in `css/` or `js/`, run `python3 version.py` before committing. It updates the `?v=` part of the links in `index.html`, so visitors never get a new page with old cached styles.
+
 To publish on GitHub Pages, push these files to `fingo-gen/fingo-gen.github.io`.
