@@ -18,8 +18,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,300..900&display=swap">
-<link rel="stylesheet" href="css/style.css?v=1bbda4aa">
-<link rel="stylesheet" href="css/motion.css?v=6ceb5a0a">
+<link rel="stylesheet" href="css/style.css?v=c0ae9806">
+<link rel="stylesheet" href="css/motion.css?v=6ec86aaa">
 </head>
 <body>
 <a class="skip" href="#work">Skip to work</a>
@@ -167,15 +167,20 @@
     <p class="links"><a href="https://arxiv.org/abs/2605.16842">Paper</a><a href="https://github.com/Alpha-VLLM/Lumina-DiMOO/tree/main/ht_grpo">Code</a></p>
   </div>
   <div class="show">
-    <div class="strip" id="strip" role="group" aria-label="One image forming over eight steps"></div>
-    <p class="now" id="stripNow"></p>
+    <div class="stages" id="stages" role="group" aria-label="Three stages of one drawing">
+      <button type="button"><img src="media/rabbit-wash.webp" width="563" height="750" loading="lazy" alt="">Think</button>
+      <button type="button"><img src="media/rabbit-line.webp" width="563" height="750" loading="lazy" alt="">Sketch</button>
+      <button type="button"><img src="media/rabbit-paint.webp" width="563" height="750" loading="lazy" alt="">Paint</button>
+    </div>
+    <div class="easel"><canvas id="easel" width="563" height="750" role="img" aria-label="Two rabbits, drawn as a line sketch and then painted in. Illustration from the paper."></canvas></div>
+    <p class="now" id="stageNow"></p>
   </div>
 </section>
 
 <section class="band place" id="a2-edit">
   <div class="say">
     <h2>A²-Edit</h2>
-    <p class="claim">Circle a spot, roughly. The object settles in.</p>
+    <p class="claim">Mark a spot. The cat makes itself at home.</p>
     <p>One reference picture and a loose mask are enough. Training moves from exact outlines to plain boxes, so the mask can be careless. ECCV 2026.</p>
     <dl>
       <div><dt>Subject match, rough mask</dt><dd>62.3</dd><dd class="vs">DINO-I. ACE++, next best: 56.7</dd></div>
@@ -184,8 +189,7 @@
     <p class="links"><a href="https://huayu-zheng.github.io/a2edit-project-page/">Project</a><a href="https://arxiv.org/abs/2603.10685">Paper</a><a href="https://github.com/huayu-zheng/A2Edit">Code</a><a href="https://huggingface.co/zhenghuayu/ASqureEdit">Weights</a></p>
   </div>
   <div class="show">
-    <div class="desk" id="desk"></div>
-    <div class="tabs" id="deskTabs" role="group" aria-label="Choose where the puppy goes"></div>
+    <div class="sofa" id="sofa" role="group" aria-label="Choose where the cat goes"></div>
   </div>
 </section>
 </div>
@@ -205,7 +209,7 @@
 </footer>
 <script src="js/flow.js?v=9c639f1e"></script>
 <script src="js/motion-data.js?v=14d60c5c"></script>
-<script src="js/main.js?v=f93a8bc1"></script>
-<script src="js/scenes.js?v=e17fa738"></script>
+<script src="js/main.js?v=8967f8f7"></script>
+<script src="js/scenes.js?v=1152dd08"></script>
 </body>
 </html>

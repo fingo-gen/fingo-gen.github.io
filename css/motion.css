@@ -64,9 +64,9 @@
 .grid>:nth-child(n+12):nth-child(-n+15){position:relative;z-index:2;transform:translateY(calc((1 - var(--c))*(-100% - 48px)));opacity:clamp(0,var(--c)*6,1)}
 .grid>:nth-child(6){opacity:var(--b)}.grid>:nth-child(11),.grid p{opacity:var(--c)}
 
-/* A²-Edit：粗略的圈一个个画出来 */
-.desk path{--a:clamp(0,var(--t,1)*2.6 - .7 - var(--n,0)*.25,1);scale:var(--a);transform-box:fill-box;transform-origin:50% 50%}
-.desk path:nth-child(2){--n:1}.desk path:nth-child(3){--n:2}.desk path:nth-child(4){--n:3}
+/* A²-Edit：几个可选的位置依次冒出来 */
+.sofa button{--a:clamp(0,var(--t,1)*2.6 - .9 - var(--n,0)*.25,1);scale:var(--a)}
+.sofa button:nth-of-type(2){--n:1}.sofa button:nth-of-type(3){--n:2}.sofa button:nth-of-type(4){--n:3}
 
 /* 论文：横线从左画到右，文字随后出现 */
 .papers li{border-top-color:transparent;position:relative}

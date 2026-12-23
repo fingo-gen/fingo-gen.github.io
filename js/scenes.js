@@ -24,20 +24,19 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   let touched = false; [...tiles, document.getElementById("all")].forEach(b => b.addEventListener("click", () => { touched = true; }, true));
   tiles.forEach(b => b.setAttribute("aria-pressed", false));
 
-  /* Sketch Then Paint：八个步骤跟着滚动走；A²-Edit：先露出几个圈，再把小狗放进第一个。用户一碰就交给用户 */
-  const strip = document.getElementById("strip"), desk = document.getElementById("desk"); let at = -1, hands = false, placed = false;
-  strip.addEventListener("click", () => { hands = true; }, true);
-  strip.dispatchEvent(new CustomEvent("step", { detail: 0 }));
-  [desk, document.getElementById("deskTabs")].forEach(el => el.addEventListener("click", () => { placed = true; }, true));
-  desk.dispatchEvent(new CustomEvent("spot", { detail: null }));
+  /* Sketch Then Paint：草图、线稿、上色跟着滚动走；A²-Edit：先看到空沙发和几个位置，再把猫放上去。用户一点就交给用户 */
+  const easel = document.getElementById("easel"), sofa = document.getElementById("sofa"); let drawn = -1, hands = false, seated = false;
+  document.getElementById("stages").addEventListener("click", () => { hands = true; }, true);
+  sofa.addEventListener("click", () => { seated = true; }, true);
+  easel.dispatchEvent(new CustomEvent("progress", { detail: 0 })); sofa.dispatchEvent(new CustomEvent("spot", { detail: null }));
 
   all(".show").forEach(el => {
     const set = vars(el), band = el.parentElement.id;
     add(el, .98, band === "flowdirector" ? .16 : .26, t => {
       set(t);
       if (band === "layert2v" && mine) { const v = .78 * ease((t - .25) / .75); stack.style.setProperty("--p", v.toFixed(4)); pull.value = Math.round(v * 100); }
-      if (band === "sketch-then-paint" && !hands) { const i = Math.min(7, Math.floor(clamp((t - .3) / .66) * 8)); if (i !== at) { at = i; strip.dispatchEvent(new CustomEvent("step", { detail: i })); } }
-      if (band === "a2-edit" && t > .92 && !placed) { placed = true; setTimeout(() => desk.classList.contains("done") || desk.dispatchEvent(new CustomEvent("spot", { detail: "plant" })), 700); }
+      if (band === "sketch-then-paint" && !hands) { const p = clamp((t - .3) / .66); if (Math.abs(p - drawn) > .002 || (p !== drawn && (p === 0 || p === 1))) { drawn = p; easel.dispatchEvent(new CustomEvent("progress", { detail: p })); } }
+      if (band === "a2-edit" && t > .92 && !seated) { seated = true; setTimeout(() => sofa.classList.contains("done") || sofa.dispatchEvent(new CustomEvent("spot", { detail: "middle" })), 700); }
       if (band === "insertfuse" && t > .8 && !dropped && !touched) drop();
     });
   });
