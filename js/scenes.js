@@ -12,7 +12,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   all(".band,.papers,.end").forEach(el => add(el, 1, .12, t => el.style.setProperty("--k", (1 - ease(t)).toFixed(4))));
   all(".say").forEach(el => add(el, .95, .42, vars(el)));
   all(".papers>h2").forEach(el => add(el, .95, .55, vars(el)));
-  all(".papers li").forEach(el => add(el, .98, .68, vars(el)));
+  all(".papers ol li + li").forEach(el => add(el, 1, .84, vars(el)));
   let formed = 0; all(".mark").forEach(el => add(el, 1.05, .5, t => { formed = ease(t); }));
 
   /* LayerT2V：图层随滚动拉开，滑块同步；用户一碰滑块就交给用户 */

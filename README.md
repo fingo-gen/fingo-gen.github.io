@@ -6,7 +6,7 @@ Static site, no build step. Open with any static server:
 python3 -m http.server 4173
 ```
 
-- `index.html`: page text and section order
+- `index.html`: page text and section order. The research areas also set the headings and order in Papers & datasets. Pre-training lists datasets. For other areas, match each project link (e.g. `#dragav`) to its key in `PAPERS` and `previews` (e.g. `dragav`).
 - `css/style.css`: base styles and section colors; `css/motion.css`: opening, scroll transitions and footer
 - `js/flow.js`: opening ribbon, which unrolls into the curved wall and then drops four pictures into the research areas
 - `js/scenes.js`: transitions between sections and the footer wordmark

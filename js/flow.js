@@ -143,7 +143,7 @@ const start = () => {
       m.end = Math.max(scouts[0].y + m.h / 2 - view * .64, view * .4) + i * view * .035; m.begin = Math.max(view * .03, m.end - view * .72);
     });
     L.d = Math.min(d, 4096 / L.H, Math.sqrt(9.5e6 / (w * L.H)));
-    track.style.setProperty("--run", L.run + "px"); copy.style.top = view / 2 + "px";
+    track.style.setProperty("--research-top", L.run + L.hold + L.h + "px"); copy.style.top = view / 2 + "px";
     canvas.style.height = L.H + "px"; canvas.width = Math.round(w * L.d); canvas.height = Math.round(L.H * L.d);
 
     const loop = 2 * Math.PI * Math.hypot(L.A, L.B * 1.6) / 1.42; let len = 34;   // 头部圆点占前 34 像素
@@ -219,7 +219,6 @@ const start = () => {
           const c = m.tile = nearest(m, false); if (!c) { m.q = 0; continue; }
           m.from = c.a; m.wide = c.wide;
           m.id = m.kinds.includes(KIND[c.a]) ? c.a : unused([...KIND].flatMap((k, id) => (m.kinds.includes(k) ? [id] : []))) ?? c.a;
-          m.el.href = "#" + WORK[KIND[m.id]][1];
         }
         if (m.q === 1) { if (m.tile) { if (m.tile.a === m.from && !m.tile.busy) renew(m.tile); m.tile = null; } m.landed = true; }
         else if (m.landed) { m.landed = false; m.tile = nearest(m, true); }
@@ -244,7 +243,10 @@ const start = () => {
     raf = 0; if (!L) return;
     const dt = clamp((now - last) / 1000, .001, .05), still = calm.matches; last = now;
     if (video.readyState >= 2 && seen !== video.currentTime) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video); seen = video.currentTime; ready = true; }
-    if (ready) fade = still ? 1 : Math.min(1, fade + dt / .7);
+    if (ready && fade < 1) {
+      fade = still ? 1 : Math.min(1, fade + dt / .7);
+      if (fade === 1) track.classList.add("has-video");
+    }
 
     // 展开进度跟着滚动走，稍带缓冲，滚轮一格一格时也不会跳
     const scrolled = -track.getBoundingClientRect().top; goal = clamp(scrolled / L.run, 0, 1);

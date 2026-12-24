@@ -224,16 +224,53 @@ const sofa = () => {
 sofa();
 
 /* ---------- 论文列表 ---------- */
-const PAPERS = [
-  ["DragAV: Motion-Controllable Joint Audio-Video Generation", "Guangzhao Li, Jiaming Wang, Huayu Zheng, Qingyan Wei, Xiufeng Song, Yunan Ding, Chaoyang Zhang, Xiaohong Liu", "arXiv, 2026", { Project: "https://drag-av.github.io/", Paper: "https://arxiv.org/abs/2612.34078", Code: "https://github.com/guangzhaoli/DragAV" }],
-  ["InsertFuse: A Unified Framework for Multi-Category Reference-Guided Image Insertion", "Guangzhao Li, Qingyan Wei, Huayu Zheng, Yige Zheng, Chaoyang Zhang, Jie Yang, Yunan Ding, Yan Tai, Siqi Luo, Xiaohong Liu", "arXiv, 2026", { Project: "https://insertfuse.github.io/", Paper: "https://arxiv.org/abs/2608.06490", Code: "https://github.com/guangzhaoli/InsertFuse" }],
-  ["STEP-OPD: Rethinking Output Targets and Internal Dynamics in On-Policy Distillation for Diffusion Models", "Qingyan Wei, Guangzhao Li, Xiaobing Tu, Yinggui Wang, Xiantao Zhang, Jinkui Ren, Xiaohong Liu, Linfeng Zhang", "arXiv, 2026", { Project: "https://stepopd.github.io/", Paper: "https://arxiv.org/abs/2608.04887", Code: "https://github.com/LiangrunFlora/STEP-OPD" }],
-  ["RewardFlow: Learning to Align Flow Models with Reward Distributions", "Qingyan Wei, Guangzhao Li, Xiaohong Liu, Xiaobing Tu, Jinkui Ren, Xiantao Zhang, Peiyuan Chen, Linfeng Zhang", "Manuscript, 2026", { Project: "https://guangzhaoli.github.io/RewardFlow-homepage/" }],
-  ["Sketch Then Paint: Hierarchical Reinforcement Learning for Diffusion Multi-Modal Large Language Models", "Siqi Luo, Jianghan Shen, Yi Xin, Huayu Zheng, Haoxing Chen, Yan Tai, Yue Li, Junjun He, Yihao Liu, Guangtao Zhai, Yuewen Cao, Xiaohong Liu", "NeurIPS, 2026", { Paper: "https://arxiv.org/abs/2605.16842", Code: "https://github.com/Alpha-VLLM/Lumina-DiMOO/tree/main/ht_grpo" }],
-  ["A²-Edit: Precise Reference-Guided Image Editing of Arbitrary Objects and Ambiguous Masks", "Huayu Zheng, Guangzhao Li, Baixuan Zhao, Siqi Luo, Hantao Jiang, Guangtao Zhai, Xiaohong Liu", "ECCV, 2026", { Project: "https://huayu-zheng.github.io/a2edit-project-page/", Paper: "https://arxiv.org/abs/2603.10685", Code: "https://github.com/huayu-zheng/A2Edit" }],
-  ["LayerT2V: A Unified Multi-Layer Video Generation Framework", "Guangzhao Li, Kangrui Cen, Baixuan Zhao, Yi Xin, Siqi Luo, Guangtao Zhai, Lei Zhang, Xiaohong Liu", "ICML, 2026", { Project: "https://layert2v.github.io/", Paper: "https://arxiv.org/abs/2508.04228", Code: "https://github.com/guangzhaoli/LayerT2V" }],
-  ["FlowDirector: Training-Free Flow Steering for Precise Text-to-Video Editing", "Guangzhao Li, Yanming Yang, Chenxi Song, Xiaohong Liu, Chi Zhang", "CVPR, 2026", { Project: "https://flowdirector-edit.github.io/", Paper: "https://openaccess.thecvf.com/content/CVPR2026/html/Li_FlowDirector_Training-Free_Flow_Steering_for_Precise_Text-to-Video_Editing_CVPR_2026_paper.html", Code: "https://github.com/Westlake-AGI-Lab/FlowDirector" }],
-];
-$("paperList").innerHTML = PAPERS.map(([title, who, venue, links]) =>
-  `<li><div><h3>${title}</h3><p>${who}</p></div><p>${venue}</p><p class="links">${Object.entries(links).map(([n, u]) => `<a href="${u}">${n}</a>`).join("")}</p></li>`).join("");
+const PAPERS = {
+  "dragav": ["DragAV: Motion-Controllable Joint Audio-Video Generation", "Guangzhao Li, Jiaming Wang, Huayu Zheng, Qingyan Wei, Xiufeng Song, Yunan Ding, Chaoyang Zhang, Xiaohong Liu", "arXiv, 2026", { Project: "https://drag-av.github.io/", Paper: "https://arxiv.org/abs/2612.34078", Code: "https://github.com/guangzhaoli/DragAV" }],
+  "insertfuse": ["InsertFuse: A Unified Framework for Multi-Category Reference-Guided Image Insertion", "Guangzhao Li, Qingyan Wei, Huayu Zheng, Yige Zheng, Chaoyang Zhang, Jie Yang, Yunan Ding, Yan Tai, Siqi Luo, Xiaohong Liu", "arXiv, 2026", { Project: "https://insertfuse.github.io/", Paper: "https://arxiv.org/abs/2608.06490", Code: "https://github.com/guangzhaoli/InsertFuse" }],
+  "step-opd": ["STEP-OPD: Rethinking Output Targets and Internal Dynamics in On-Policy Distillation for Diffusion Models", "Qingyan Wei, Guangzhao Li, Xiaobing Tu, Yinggui Wang, Xiantao Zhang, Jinkui Ren, Xiaohong Liu, Linfeng Zhang", "arXiv, 2026", { Project: "https://stepopd.github.io/", Paper: "https://arxiv.org/abs/2608.04887", Code: "https://github.com/LiangrunFlora/STEP-OPD" }],
+  "rewardflow": ["RewardFlow: Learning to Align Flow Models with Reward Distributions", "Qingyan Wei, Guangzhao Li, Xiaohong Liu, Xiaobing Tu, Jinkui Ren, Xiantao Zhang, Peiyuan Chen, Linfeng Zhang", "Manuscript, 2026", { Project: "https://guangzhaoli.github.io/RewardFlow-homepage/" }],
+  "sketch-then-paint": ["Sketch Then Paint: Hierarchical Reinforcement Learning for Diffusion Multi-Modal Large Language Models", "Siqi Luo, Jianghan Shen, Yi Xin, Huayu Zheng, Haoxing Chen, Yan Tai, Yue Li, Junjun He, Yihao Liu, Guangtao Zhai, Yuewen Cao, Xiaohong Liu", "NeurIPS, 2026", { Paper: "https://arxiv.org/abs/2605.16842", Code: "https://github.com/Alpha-VLLM/Lumina-DiMOO/tree/main/ht_grpo" }],
+  "a2-edit": ["A²-Edit: Precise Reference-Guided Image Editing of Arbitrary Objects and Ambiguous Masks", "Huayu Zheng, Guangzhao Li, Baixuan Zhao, Siqi Luo, Hantao Jiang, Guangtao Zhai, Xiaohong Liu", "ECCV, 2026", { Project: "https://huayu-zheng.github.io/a2edit-project-page/", Paper: "https://arxiv.org/abs/2603.10685", Code: "https://github.com/huayu-zheng/A2Edit" }],
+  "layert2v": ["LayerT2V: A Unified Multi-Layer Video Generation Framework", "Guangzhao Li, Kangrui Cen, Baixuan Zhao, Yi Xin, Siqi Luo, Guangtao Zhai, Lei Zhang, Xiaohong Liu", "ICML, 2026", { Project: "https://layert2v.github.io/", Paper: "https://arxiv.org/abs/2508.04228", Code: "https://github.com/guangzhaoli/LayerT2V" }],
+  "flowdirector": ["FlowDirector: Training-Free Flow Steering for Precise Text-to-Video Editing", "Guangzhao Li, Yanming Yang, Chenxi Song, Xiaohong Liu, Chi Zhang", "CVPR, 2026", { Project: "https://flowdirector-edit.github.io/", Paper: "https://openaccess.thecvf.com/content/CVPR2026/html/Li_FlowDirector_Training-Free_Flow_Steering_for_Precise_Text-to-Video_Editing_CVPR_2026_paper.html", Code: "https://github.com/Westlake-AGI-Lab/FlowDirector" }],
+};
+const previews = {
+  "rewardflow": "fan-church-reward-1.webp", "step-opd": "stair-tower-step.webp", "sketch-then-paint": "rabbit-paint.webp",
+  "dragav": "snd_drum.webp", "layert2v": "layer-full.webp", "insertfuse": "insert-corgi-result.webp",
+  "flowdirector": "edit-zoo.jpg", "a2-edit": "sofa-middle.webp"
+};
+const paperRow = id => {
+  const [title, who, venue, links] = PAPERS[id];
+  const resources = Object.entries(links).map(([label, url]) => `<a href="${url}">${label}</a>`).join("");
+  return `<li>
+    <a class="preview" href="#${id}" aria-label="View ${title.split(":")[0]} demo"><img loading="lazy" src="media/${previews[id]}" alt=""></a>
+    <div class="citation"><h4>${title}</h4><p>${who}</p></div>
+    <div class="resources"><span>${venue}</span>${resources}</div>
+  </li>`;
+};
+
+// 同一份方向标题及排序用于概览和论文索引。
+for (const area of document.querySelectorAll(".areas article")) {
+  const section = document.createElement("section");
+  section.dataset.area = area.dataset.area;
+  section.id = "papers-" + area.dataset.area;
+  section.append(area.querySelector(".area-title").cloneNode(true));
+  if (area.dataset.area === "pre-training") {
+    const datasets = area.querySelector("ul").cloneNode(true);
+    datasets.className = "datasets";
+    for (const link of datasets.querySelectorAll("a")) {
+      const samples = document.createElement("span");
+      samples.className = "samples";
+      samples.innerHTML = link.dataset.samples.split(" ").map(id => `<img loading="lazy" src="media/${id}.webp" alt="">`).join("");
+      link.prepend(samples);
+    }
+    section.append(datasets);
+  } else {
+    const list = document.createElement("ol");
+    const ids = Array.from(area.querySelectorAll("li a"), a => a.hash.slice(1));
+    list.innerHTML = ids.filter(id => PAPERS[id]).map(paperRow).join("");
+    section.append(list);
+  }
+  $("paperList").append(section);
+}
 }

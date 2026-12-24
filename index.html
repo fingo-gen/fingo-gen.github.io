@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <title>Fingo</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Fingo is a research group working on image and video generation and editing: pre-training, post-training, controllable generation and downstream tasks.">
+<meta name="description" content="Fingo is a research group at Shanghai Jiao Tong University and Shanghai Innovation Institute, led by Prof. Xiaohong Liu, working on image and video generation and editing, from pre-training and post-training to controllable generation and downstream applications.">
 <meta property="og:title" content="Fingo">
-<meta property="og:description" content="Research on image and video generation and editing.">
+<meta property="og:description" content="Fingo is a research group at Shanghai Jiao Tong University and Shanghai Innovation Institute, led by Prof. Xiaohong Liu, working on image and video generation and editing, from pre-training and post-training to controllable generation and downstream applications.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://fingo-gen.github.io/">
 <meta property="og:image" content="https://fingo-gen.github.io/media/og.jpg">
@@ -18,8 +18,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,300..900&display=swap">
-<link rel="stylesheet" href="css/style.css?v=4fc388fd">
-<link rel="stylesheet" href="css/motion.css?v=509d90c2">
+<link rel="stylesheet" href="css/style.css?v=71c6ba25">
+<link rel="stylesheet" href="css/motion.css?v=e3174bb5">
 </head>
 <body>
 <a class="skip" href="#work">Skip to work</a>
@@ -39,7 +39,7 @@
   <div class="lead">
     <h1>Image and video models you can steer.</h1>
     <div>
-      <p>Fingo is a research group working on image and video generation and editing, from <span class="nb">pre-training</span> and <span class="nb">post-training</span> to controllable generation and downstream tasks.</p>
+      <p>Fingo is a research group at <a href="https://en.sjtu.edu.cn/">Shanghai Jiao Tong University</a> and <a href="https://www.sii.edu.cn/">Shanghai Innovation Institute</a>, led by <a href="https://jhc.sjtu.edu.cn/~xiaohongliu/">Prof. Xiaohong Liu</a>, working on image and video generation and editing, from <span class="nb">pre-training</span> and <span class="nb">post-training</span> to controllable generation and downstream applications.</p>
       <p class="go"><a href="#work">See the work</a><a href="#papers">Read the papers</a></p>
     </div>
   </div>
@@ -47,16 +47,50 @@
 <div id="head" aria-hidden="true"><span>Move to steer</span></div>
 <div class="copy" id="copy"><h2><i lang="la">fingo</i>, Latin for <span class="nb">“I shape,</span> <span class="nb">I form,</span> <span class="nb">I imagine”</span></h2></div>
 <span id="tag" hidden></span>
-<section class="research">
+<section class="research" aria-labelledby="areas-title">
+  <div class="research-head">
+    <h2 id="areas-title">Research areas</h2>
+    <a href="#papers">Papers &amp; datasets <span aria-hidden="true">↘</span></a>
+  </div>
   <div class="areas">
-    <article><a class="spot" data-kinds="dl" href="#work" tabindex="-1" aria-hidden="true"></a><h3>Pre-training</h3><p>Data and backbones that let one model learn appearance, motion, layers and sound together.</p>
-      <ul><li><a href="https://huggingface.co/datasets/guangzhaoli/DragAV-500K">DragAV-500K dataset</a></li><li><a href="#layert2v">VidLayer dataset</a></li></ul></article>
-    <article><a class="spot" data-kinds="rs" href="#work" tabindex="-1" aria-hidden="true"></a><h3>Post-training</h3><p>Reward alignment and distillation that raise quality without narrowing what a model can draw.</p>
-      <ul><li><a href="#rewardflow">RewardFlow</a></li><li><a href="#step-opd">STEP-OPD</a></li><li><a href="#sketch-then-paint">Sketch Then Paint</a></li></ul></article>
-    <article><a class="spot" data-kinds="dl" href="#work" tabindex="-1" aria-hidden="true"></a><h3>Controllable generation</h3><p>Point paths, layers and masks as direct inputs, so a scene follows more than a sentence.</p>
-      <ul><li><a href="#dragav">DragAV</a></li><li><a href="#layert2v">LayerT2V</a></li></ul></article>
-    <article><a class="spot" data-kinds="fi" href="#work" tabindex="-1" aria-hidden="true"></a><h3>Editing and downstream tasks</h3><p>Changing one thing in an image or a clip while everything around it stays put.</p>
-      <ul><li><a href="#insertfuse">InsertFuse</a></li><li><a href="#flowdirector">FlowDirector</a></li><li><a href="#a2-edit">A²-Edit</a></li></ul></article>
+    <article data-area="pre-training">
+      <h3 class="area-title">Pre-training</h3>
+      <a class="spot" data-kinds="dl" href="#papers-pre-training" aria-label="View pre-training datasets"></a>
+      <p>Datasets that capture motion, sound and the layers of a scene.</p>
+      <ul>
+        <li><a href="https://huggingface.co/datasets/guangzhaoli/DragAV-500K" data-samples="snd_basketball multi_balloons_xl roll_ship_l">DragAV-500K</a></li>
+        <li><a href="#layert2v" data-samples="layer-bg layer-mask layer-full">VidLayer</a></li>
+      </ul>
+    </article>
+    <article data-area="post-training">
+      <h3 class="area-title">Post-training</h3>
+      <a class="spot" data-kinds="rs" href="#papers-post-training" aria-label="View post-training papers"></a>
+      <p>Reward learning and distillation for diverse, high-quality images.</p>
+      <ul>
+        <li><a href="#rewardflow">RewardFlow</a></li>
+        <li><a href="#step-opd">STEP-OPD</a></li>
+        <li><a href="#sketch-then-paint">Sketch Then Paint</a></li>
+      </ul>
+    </article>
+    <article data-area="controllable-generation">
+      <h3 class="area-title">Controllable generation</h3>
+      <a class="spot" data-kinds="dl" href="#papers-controllable-generation" aria-label="View controllable generation papers"></a>
+      <p>Motion paths and layers that guide how a video unfolds.</p>
+      <ul>
+        <li><a href="#dragav">DragAV</a></li>
+        <li><a href="#layert2v">LayerT2V</a></li>
+      </ul>
+    </article>
+    <article data-area="editing">
+      <h3 class="area-title">Editing &amp; downstream tasks</h3>
+      <a class="spot" data-kinds="fi" href="#papers-editing" aria-label="View editing papers"></a>
+      <p>Add or replace a subject while preserving the rest of the scene.</p>
+      <ul>
+        <li><a href="#insertfuse">InsertFuse</a></li>
+        <li><a href="#flowdirector">FlowDirector</a></li>
+        <li><a href="#a2-edit">A²-Edit</a></li>
+      </ul>
+    </article>
   </div>
 </section>
 </div>
@@ -204,8 +238,11 @@
 </div>
 
 <section class="papers" id="papers">
-  <h2>Papers</h2>
-  <ol id="paperList"></ol>
+  <div class="papers-head">
+    <h2>Papers &amp; datasets</h2>
+    <a href="#research">Research areas <span aria-hidden="true">↖</span></a>
+  </div>
+  <div id="paperList"></div>
 </section>
 </main>
 
@@ -216,9 +253,9 @@
   </div>
   <div class="mark" role="img" aria-label="Fingo"><span>F</span><span>i</span><span>n</span><span>g</span><span>o</span></div>
 </footer>
-<script src="js/flow.js?v=9c639f1e"></script>
+<script src="js/flow.js?v=1c7f47e1"></script>
 <script src="js/motion-data.js?v=14d60c5c"></script>
-<script src="js/main.js?v=6abaa255"></script>
-<script src="js/scenes.js?v=1152dd08"></script>
+<script src="js/main.js?v=14b018c1"></script>
+<script src="js/scenes.js?v=fa0ff3c8"></script>
 </body>
 </html>
