@@ -32,6 +32,14 @@ html:has(.phone-sheet[open]){overflow:hidden}
 .lead{gap:16px;padding-bottom:max(24px,env(safe-area-inset-bottom),3.7svh)}
 .lead h1{font-size:clamp(36px,10.7vw,54px);line-height:1.01;letter-spacing:-.045em}
 .lead p{font-size:clamp(15px,3.94vw,17px);line-height:1.44}
+.hero:not(.gone) .phone-about{pointer-events:auto}
+.phone-about summary{display:flex;align-items:center;min-height:46px;gap:12px;font-size:16px;font-weight:600;cursor:pointer;list-style:none}
+.phone-about summary::-webkit-details-marker{display:none}
+.phone-about summary span{border-left:1px solid #16130f55;padding-left:12px;font-size:14px;line-height:1.1;font-weight:450}
+.phone-about summary::after{content:"";margin-left:auto;width:16px;height:16px;background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 100% no-repeat}
+.phone-about[open] summary::after{background-size:100% 2px,0 0}
+.phone-about[open] p{margin-top:5px}
+.phone-about:not([open])+.go{margin-top:10px}
 .lead .go{display:grid;grid-template-columns:.93fr 1.07fr;gap:10px;margin-top:20px;font-size:clamp(14px,3.8vw,16px)}
 .lead .go a{min-height:49px;padding:0 4px}
 @media(max-height:639px){.phone-ready .hero:before{height:calc(var(--bar) + 138px)}}

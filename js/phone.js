@@ -14,6 +14,13 @@
       return node;
     };
 
+    // Reuse the introduction and its links, including when the device rotates.
+    const intro = document.querySelector(".lead p:not(.go)");
+    const about = make("details", "phone-about", `
+      <summary>About Fingo <span>SJTU &amp; SII</span></summary>`);
+    intro.before(about);
+    about.append(intro);
+
     // A single menu for the whole page. The header slides away when reading down.
     const bar = make("nav", "phone-bar", `
       <a class="logo" href="#top">Fingo</a>
@@ -103,6 +110,7 @@
     }
     return () => {
       events.abort();
+      about.replaceWith(intro);
       if (menu.open) menu.close();
       menu.remove();
       bar.remove();
