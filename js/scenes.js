@@ -4,6 +4,7 @@
    没有脚本或系统开了“减少动态效果”时，变量取默认值，页面直接显示最终样子。 */
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const clamp = x => Math.max(0, Math.min(1, x)), ease = x => { const t = clamp(x); return t * t * t * (t * (t * 6 - 15) + 10); };
+  const phone = matchMedia("(max-width: 560px)");
   const all = s => [...document.querySelectorAll(s)], items = [];
   /* 元素顶边从视口的 from 处走到 to 处时，进度 0 → 1 */
   const add = (el, from, to, paint) => items.push({ el, from, to, paint, now: -1, goal: 0 });
@@ -72,7 +73,10 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     raf = 0; const dt = Math.min((now - last) / 1000, .05), y = scrollY, h = innerHeight, end = document.documentElement.scrollHeight - h; last = now;
     // 先统一量位置，再统一写样式
     for (const o of items) {
-      const top = o.el.getBoundingClientRect().top + y, a = top - h * o.from, b = Math.max(a + 1, Math.min(top - h * o.to, end - 2));
+      const top = o.el.getBoundingClientRect().top + y, a = top - h * o.from;
+      // On phones the demo follows the headline. Finish its reveal before the controls reach the middle.
+      const to = phone.matches && o.el.classList.contains("show") ? .62 : o.to;
+      const b = Math.max(a + 1, Math.min(top - h * to, end - 2));
       o.goal = clamp((y - a) / (b - a));
     }
     let busy = false;

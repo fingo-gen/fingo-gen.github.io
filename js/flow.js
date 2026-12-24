@@ -13,6 +13,8 @@ const FIRST = [8, 34, 15, 32, 2, 40, 17, 36, 6, 29, 21, 41, 11, 39, 19, 45, 24, 
 const WIDE = Array.from({ length: 25 }, (_, i) => i), SQUARE = Array.from({ length: 24 }, (_, i) => i + 25);
 const ROWS = 4, PER = 8, GAP = 12, RIB_GAP = 10, W = 512 / 288, SEG = 14, STEP = 4, PITCH = .3;
 const SPEED = [12, -17, 15, -11];                 // 墙成形后四排各自滚动，像素/秒
+// 手机竖屏用六条较窄的轨道，复用同样的 32 张图。
+const PHONE_ROWS = [6, 5, 5, 5, 5, 6], PHONE_SPEED = [8, -10, 7, -8, 10, -7];
 const SKY = [191, 220, 243];
 
 const $ = id => document.getElementById(id), track = document.querySelector(".open"), stage = document.querySelector(".stage"), hero = document.querySelector(".hero"), lead = document.querySelector(".lead");
@@ -76,27 +78,61 @@ const start = () => {
 
   /* 飞往研究方向的四张图：从哪张来（tile）、起飞时的画面 from、落地后的画面 id、进度 q */
   const scouts = [...document.querySelectorAll(".spot")].map(el => ({ el, kinds: el.dataset.kinds, tile: null, from: 0, id: 0, wide: true, q: 0, landed: false, lift: 0, hover: false }));
-  const off = [140, 420, 0, 610], data = new Float32Array((tiles.length + scouts.length) * SEG * 6 * N);
+  const off = [140, 420, 0, 610, 72, 340], data = new Float32Array((tiles.length + scouts.length) * SEG * 6 * N);
   const cp = Math.cos(PITCH), sp = Math.sin(PITCH);
-  let L = null, trail = [], yaw = 0, slope = 0, t = 0, carry = 0, speed = 60, pointer = null, rest = null, touched = -1e9;
+  let L = null, trail = [], yaw = 0, slope = 0, t = 0, carry = 0, pointer = null, rest = null, touched = -1e9;
   let p = 0, goal = 0, placed = false, formed = false, fade = 0, seen = -1, ready = false, visible = true, raf = 0, last = 0, clock = 0, nextSwap = 4, snap = true, push = 0, over = null, grab = null, mouse = null;
 
   /* ---------- 飘带 ---------- */
   const auto = k => ({ x: L.A * Math.cos(k), y: L.C * Math.sin(k), z: L.B * Math.sin(2 * k) });
+  // 松开或接近鼠标后，沿当前飞行方向接回原来的轨迹，避免掉头寻找旧目标。
+  const rejoin = h => {
+    if (!pointer.turn) return;
+    pointer.turn = 0;
+    let best = Infinity;
+    for (let i = 0; i < 120; ++i) {
+      const a = i * Math.PI / 60, g = auto(a);
+      const dx = g.x - h.x, dz = g.z - h.z, d = Math.hypot(dx, dz);
+      if (d < L.R * 1.3 || Math.abs(h.x) > L.A * .59 && Math.abs(g.x) > Math.abs(h.x) * .75 && h.x * g.x > 0) continue;
+      const angle = Math.atan2(dz, dx);
+      const tangent = Math.atan2(2 * L.B * Math.cos(2 * a), -L.A * Math.sin(a));
+      const score = d + L.R * (3 * (1 - Math.cos(angle - yaw)) + 2 * (1 - Math.cos(angle - tangent)))
+        + L.A * Math.max(0, -Math.cos(yaw) * Math.cos(angle));
+      if (score < best) { best = score; t = a; }
+    }
+  };
+  const resume = h => {
+    rejoin(h);
+    rest = pointer; pointer = null;
+  };
   const step = () => {
     const h = trail[trail.length - 1];
     let g = pointer;
+    if (pointer) {
+      // 目标落到身后时保留上下跟随，先顺势走完当前弧线，再转向指针。
+      const dx = pointer.x - h.x, dz = pointer.z - h.z;
+      const facing = (dx * Math.cos(yaw) + dz * Math.sin(yaw)) / (Math.hypot(dx, dz) || 1);
+      if (pointer.turn > 1.5) { resume(h); g = null; }
+      else if (facing < -.18 || (Math.abs(h.x) > L.w * .36 && h.x * Math.cos(yaw) > 0)) {
+        rejoin(h);
+        g = null;
+      }
+    }
+    const chasing = !!g;
     if (!g) { let n = 0; do { g = auto(t); if (Math.hypot(g.x - h.x, g.z - h.z) > L.R * 1.3) break; t += .02; } while (++n < 400); }
     const dx = g.x - h.x, dz = g.z - h.z, far = Math.hypot(dx, dz);
     let turn = Math.atan2(dz, dx) - yaw; turn = Math.atan2(Math.sin(turn), Math.cos(turn));
-    const max = STEP / L.R * (pointer ? .75 : 1); yaw += clamp(turn * (pointer ? .035 : .06), -max, max);   // 飞向鼠标时转弯更缓
+    const max = STEP / (chasing ? Math.max(L.R * 1.36, Math.min(L.B * .68, L.w * .128)) : L.R);
+    const delta = clamp(turn * (chasing ? .029 : .06), -max, max);
+    yaw += delta;
+    if (chasing) pointer.turn += Math.abs(delta);
     // 飘带任何时候都留在导航和标题之间：按当前远近算出允许的高低范围，快到边时提前拉平
     const zz = h.z * cp - h.y * sp, k = L.dist / (L.dist - Math.min(zz, L.dist * .5)), half = L.th * .5;
-    const low = ((L.floor - 34 - L.my) / k - half - h.z * sp) / cp, high = ((L.top - 24 - L.my) / k + half - h.z * sp) / cp;
-    const aim = Math.max(high, Math.min(low, g.y));
-    let want = clamp((aim - h.y) / Math.max(Math.min(far, L.R * 2), L.R), -.55, .55);
+    const low = ((L.floor - 32 - L.my) / k - half - h.z * sp) / cp, high = ((L.top + 9 - L.my) / k + half - h.z * sp) / cp;
+    const aim = Math.max(high, Math.min(low, pointer ? pointer.y : g.y));
+    let want = clamp((aim - h.y) / Math.max(Math.min(far, L.R * 2), L.R), -.37, .37);
     if (h.y + slope * 60 > low) want = Math.min(want, (low - h.y) / 60); else if (h.y + slope * 60 < high) want = Math.max(want, (high - h.y) / 60);
-    slope += (clamp(want, -1, 1) - slope) * .06;
+    slope += clamp((want - slope) * .06, -STEP * .68 / L.th, STEP * .68 / L.th);
     const c = 1 / Math.hypot(1, slope);
     trail.push({ x: h.x + Math.cos(yaw) * c * STEP, y: h.y + slope * c * STEP, z: h.z + Math.sin(yaw) * c * STEP });
     if (trail.length > L.keep) trail.shift();
@@ -106,33 +142,59 @@ const start = () => {
   /* 三维点 → 屏幕 x、y、透视 w、远近 */
   const project = (x, y, z) => { const v = z * cp - y * sp, w = (L.dist - v) / L.dist; return [L.mx + x / w, L.my + (y * cp + z * sp) / w, w, v]; };
   const ribbon = c => {
-    const cut = [], half = L.th / 2;
+    const cut = [], half = L.th / 2, reach = Math.min(32, L.th * .22);
     for (let i = 0; i <= SEG; i++) {
-      const s = c.at + c.w * i / SEG, o = at(s), a = at(s - 6), b = at(s + 6);
+      const s = c.at + c.w * i / SEG, o = at(s), a = at(s - reach), b = at(s + reach);
       let tx = a[0] - b[0], ty = a[1] - b[1], tz = a[2] - b[2]; const n = Math.hypot(tx, ty, tz) || 1; tx /= n; ty /= n; tz /= n;
-      let ux = -ty * tx, uy = 1 - ty * ty, uz = -ty * tz; const m = half / (Math.hypot(ux, uy, uz) || 1); ux *= m; uy *= m; uz *= m;
+      let ux = -.74 * ty * tx, uy = 1 - ty * ty, uz = -.74 * ty * tz; const m = half / (Math.hypot(ux, uy, uz) || 1); ux *= m; uy *= m; uz *= m;
       cut.push([project(o[0] - ux, o[1] - uy, o[2] - uz), project(o[0] + ux, o[1] + uy, o[2] + uz)]);
     }
     return cut;
   };
 
-  /* ---------- 弧形墙：站在圆柱内侧看四排作品 ---------- */
-  const middle = s => { const x = s.x + s.w / 2 - off[s.row], P = L.period; return ((x + P / 2) % P + P) % P - P / 2; };
-  const rowY = r => (r < 2 ? -1 : 1) * (L.gap + (r === 0 || r === 3 ? L.rh + GAP : 0) + L.rh / 2);
+  /* ---------- 弧形墙：站在圆柱内侧看作品 ---------- */
+  const middle = s => { const x = s.x + s.w / 2 - off[s.row], P = L.period[s.row]; return ((x + P / 2) % P + P) % P - P / 2; };
+  const rowY = r => {
+    const step = r < L.halfRows ? L.halfRows - 1 - r : r - L.halfRows;
+    return (r < L.halfRows ? -1 : 1) * (L.gap + step * (L.rh + L.gutter) + L.rh / 2);
+  };
   const bend = (arc, y) => { const th = arc / L.focal, k = clamp(th, -L.edge, L.edge), c = Math.cos(k); return [L.w / 2 + L.focal * (Math.tan(k) + (th - k) / (c * c)), L.view / 2 + y / c, c, 0]; };
 
   const layout = () => {
     const w = stage.clientWidth, view = hero.offsetHeight, d = Math.min(devicePixelRatio || 1, 2);
+    const keepTrail = L && L.w === w && L.floor === lead.offsetTop;
     const top = 70, floor = lead.offsetTop, room = floor - top, th = Math.max(74, Math.min(190, room * .33, w * (w < 700 ? .26 : .2)));
-    L = { w, view, d, th, top, floor, mx: w / 2, my: top + room * .5, dist: Math.max(1000, w), A: w * (w < 700 ? .37 : .38), B: Math.min(w * (w < 700 ? .3 : .22), 330), C: room * .13, R: th * (w < 700 ? .45 : 1.05) };
-    L.focal = Math.max(w * .56, 300); L.gap = copy.offsetHeight / 2 + Math.min(54, view * .06);
-    const half = Math.atan(w / 2 / L.focal), arc = 2 * half * L.focal; L.edge = Math.min(half + .3, 1.25);
-    // 上下各两排正好放进一屏；一圈的长度必须大于可见弧长加一格，图片才能在画面外绕回来
-    L.rh = Math.max((arc - PER * GAP) / (PER / 2 * (W + 1) - W), (view / 2 - L.gap - GAP) / 2);
-    L.period = PER / 2 * (W + 1) * L.rh + PER * GAP;
-    L.h = Math.ceil(view / 2 + (L.gap + 2 * L.rh + GAP) / Math.cos(half)) + 2;   // 最后一排以完整的弧线收尾
-    L.run = view * 1.15;                                                         // 滚动这么远，飘带正好变成墙
-    for (let r = 0, x; r < ROWS; r++) { x = 0; for (const s of slots.slice(r * PER, r * PER + PER)) { s.x = x; s.w = (s.wide ? W : 1) * L.rh; x += s.w + GAP; } }
+    L = { w, view, d, th, top, floor, mx: w / 2, my: top + room * .5, dist: Math.max(1000, w), A: w * (w < 700 ? .37 : .395), B: Math.min(w * (w < 700 ? .3 : .22), 330), C: room * .13, R: th * (w < 700 ? .45 : 1.05) };
+    const phone = w <= 560, tall = phone && view >= w * 1.7;
+    const counts = tall ? PHONE_ROWS : Array(ROWS).fill(PER);
+    L.phone = phone;
+    L.ribbonSpeed = clamp(w * .033, 22, 38); // 沿轨迹匀速前进，窄屏更慢
+    L.halfRows = counts.length / 2;
+    L.gutter = phone ? 7 : GAP;
+    L.speeds = phone ? PHONE_SPEED : SPEED;
+    L.radius = phone ? 9 : 12;
+    L.focal = phone ? w * 1.32 : Math.max(w * .56, 300);
+    L.gap = copy.offsetHeight / 2 + (phone ? Math.min(38, view * .044) : Math.min(54, view * .06));
+    const half = Math.atan(w / 2 / L.focal), arc = 2 * half * L.focal;
+    L.edge = Math.min(half + .3, 1.25);
+    const wide = phone ? 1.58 : W;
+    // 每排各自闭环。最短的一排也要比可见弧长多出一张横图，以免边缘突然跳动。
+    const minUnits = tall ? 2 * wide + 3 : PER / 2 * (wide + 1);
+    const gutters = (L.halfRows - 1) * L.gutter;
+    L.rh = Math.max((arc - Math.min(...counts) * L.gutter) / (minUnits - wide), (view / 2 - L.gap - gutters) / L.halfRows);
+    L.h = Math.ceil(view / 2 + (L.gap + L.halfRows * L.rh + gutters) / Math.cos(half)) + 2;
+    L.period = [];
+    let index = 0;
+    counts.forEach((count, row) => {
+      let x = 0;
+      for (let i = 0; i < count; ++i) {
+        const slot = slots[index++];
+        slot.row = row; slot.x = x; slot.w = (slot.wide ? wide : 1) * L.rh;
+        x += slot.w + L.gutter;
+      }
+      L.period.push(x);
+    });
+    L.run = view * (phone ? .94 : 1.15);
     research.style.top = L.h + "px"; L.hold = view * .2;
     const total = L.h + research.offsetHeight; stage.style.height = total + "px"; track.style.height = total + L.run + L.hold + "px";
     L.H = L.h;   // 画布一直画到最后一张研究方向的图
@@ -149,6 +211,8 @@ const start = () => {
     const loop = 2 * Math.PI * Math.hypot(L.A, L.B * 1.6) / 1.42; let len = 34;   // 头部圆点占前 34 像素
     tiles.forEach((c, i) => { c.on = i < 20 && len < Math.min(loop * .9, 5200); c.w = c.wide ? th * W : th; c.at = len; if (c.on) len += c.w + RIB_GAP; });
     L.count = tiles.filter(c => c.on).length; L.keep = Math.ceil(len / STEP) + 12;
+    // 下方内容或字体加载引起的重新测量不应让飘带跳回起点。
+    if (keepTrail) { wake(); return; }
     // 预先飞完一整圈，打开时飘带就是完整的
     t = 2.2; const s = auto(t - .3), e = auto(t); trail = [s]; yaw = Math.atan2(e.z - s.z, e.x - s.x); slope = 0;
     const hold = pointer; pointer = null; for (let i = 0; i < L.keep + 400; i++) step(); pointer = hold;
@@ -184,7 +248,7 @@ const start = () => {
   };
   const shown = c => WORK[KIND[c.p < .5 ? c.a : c.b]];
   const label = () => {
-    over = mouse && !grab ? pick(mouse.x, mouse.y) : null;
+    over = !L.phone && mouse && !grab ? pick(mouse.x, mouse.y) : null;
     tag.hidden = !over; canvas.style.cursor = grab ? "grabbing" : over ? "pointer" : "";
     if (!over) return;
     const r = stage.getBoundingClientRect(), name = shown(over)[0];
@@ -200,9 +264,9 @@ const start = () => {
   const nearest = (m, back) => {
     const taken = new Set(scouts.map(o => o.tile)); let best = null, low = Infinity;
     for (const s of slots) {
-      const c = s.tile, x = middle(s); if (s.row < 2 || taken.has(c) || (back ? c.wide !== m.wide : c.busy)) continue;
+      const c = s.tile, x = middle(s); if (s.row < L.halfRows || taken.has(c) || (back ? c.wide !== m.wide : c.busy)) continue;
       const g = bend(x, rowY(s.row)), out = Math.max(0, Math.abs(g[0] - L.w / 2) + s.w * .4 - L.w / 2);
-      const cost = Math.hypot(g[0] - m.x - m.w / 2, (s.row === 2 ? 90 : 0)) + out * 20 + (!back && !m.kinds.includes(KIND[c.a]) ? 4000 : 0);
+      const cost = Math.hypot(g[0] - m.x - m.w / 2, (L.period.length - 1 - s.row) * 90) + out * 20 + (!back && !m.kinds.includes(KIND[c.a]) ? 4000 : 0);
       if (cost < low) { low = cost; best = c; }
     }
     return best;
@@ -252,19 +316,17 @@ const start = () => {
     const scrolled = -track.getBoundingClientRect().top; goal = clamp(scrolled / L.run, 0, 1);
     p = still || snap || Math.abs(goal - p) < .0004 ? goal : p + (goal - p) * (1 - Math.exp(-dt * 8));
 
-    if (pointer && (now - touched > 6000 || p > .02)) pointer = null;
+    if (pointer && (now - touched > 2400 || p > .02)) resume(trail[trail.length - 1]);
     if (!still) {
-      // 平时慢慢飘，飞向鼠标时只快一些，加减速都很缓；到了鼠标附近就继续往前飘，不绕着它打转
-      const h = trail[trail.length - 1], far = pointer ? Math.hypot(pointer.x - h.x, pointer.y - h.y, pointer.z - h.z) : 0;
-      if (pointer && far < L.R * 1.5) { rest = pointer; pointer = null; }
-      const want = pointer ? clamp(far * .35, 80, 180) : 60;
-      speed += (want - speed) * (1 - Math.exp(-dt * 1.2));
-      for (carry += speed * dt * (1 - ease(0, .2, p)); carry >= STEP; carry -= STEP) step();
+      // 指针只引导方向，不按距离加速。向下滚动时沿用原有的减速过渡。
+      const h = trail[trail.length - 1];
+      if (pointer && Math.hypot(pointer.x - h.x, pointer.z - h.z) < Math.max(L.R * 1.5, L.w * .13)) resume(h);
+      for (carry += L.ribbonSpeed * dt * (1 - ease(0, .2, p)); carry >= STEP; carry -= STEP) step();
       push *= Math.exp(-dt * 2.4);
-      if (!grab) for (let r = 0; r < ROWS; r++) {
+      if (!grab) for (let r = 0; r < L.period.length; r++) {
         // 有图正在飞时，它原来的格子不转出画面
         const stay = scouts.some(m => m.tile && slots[m.tile.slot].row === r && Math.abs(middle(slots[m.tile.slot])) > L.w * .45);
-        off[r] += ((stay ? 0 : SPEED[r]) * ease(.86, 1, p) + push) * dt;
+        off[r] += ((stay ? 0 : L.speeds[r]) * ease(.86, 1, p) + push) * dt;
       }
     }
     if (p === 0) placed = false; else if (!placed) place();
@@ -273,7 +335,7 @@ const start = () => {
     label(); if (ready && !still) swap(dt);
 
     // 文字、底色
-    const gone = ease(.02, .3, p), come = ease(.74, .98, p), tint = ease(.1, .8, p), bg = SKY.map(c => mix(c, 255, tint));
+    const gone = ease(.02, .3, p), come = L.phone ? ease(.57, .86, p) : ease(.74, .98, p), tint = ease(.1, .8, p), bg = SKY.map(c => mix(c, 255, tint));
     hero.style.opacity = 1 - gone; hero.style.transform = still ? "" : `translateY(${-28 * gone}px)`; hero.classList.toggle("gone", gone > .4);
     copy.style.opacity = come; copy.style.transform = `translateY(calc(-50% + ${still ? 0 : 14 * (1 - come)}px))`;
     stage.style.backgroundColor = `rgb(${bg})`;
@@ -285,25 +347,33 @@ const start = () => {
       let e = 1, alpha = fade, size = 1;
       if (still) { e = c.on && p < .5 ? 0 : 1; alpha *= p < .5 ? (c.on ? 1 - ease(.1, .5, p) : 0) : ease(.5, .9, p); }
       else if (c.on) e = ease(.03 + .12 * k, .8 + .12 * k, p);
-      else { const far = Math.min(1, Math.hypot(mid / L.w, y / L.view)) * .14, v = ease(.52 + far, .84 + far, p); alpha *= v; size = mix(.94, 1, v); }
+      else {
+        // 手机飘带起点较高，下面几排先淡入，避免画面下半部分长时间空白。
+        const far = Math.min(1, Math.hypot(mid / L.w, y / L.view)) * .14;
+        const start = L.phone ? (y > 0 ? .24 : .38) : .52;
+        const v = ease(start + far, (L.phone ? .74 : .84) + far, p);
+        alpha *= v; size = mix(.94, 1, v);
+      }
       if (alpha <= 0 || (e === 1 && Math.abs(mid) - s.w / 2 > L.edge * L.focal)) continue;
       const rib = e < 1 ? ribbon(c) : null, cut = [];
       for (let i = 0; i <= SEG; i++) {
         const u = i / SEG - .5, x = mid + (c.flip && c.on ? -u : u) * s.w * size, g = [bend(x, y - L.rh / 2 * size), bend(x, y + L.rh / 2 * size)];
         cut.push(rib ? [0, 1].map(j => rib[i][j].map((v, n) => mix(v, g[j][n], e))) : g);
       }
-      const dim = [mix(c.w, s.w, e), mix(L.th, L.rh, e), mix(L.th * .09, 12, e)];
+      const dim = [mix(c.w, s.w, e), mix(L.th, L.rh, e), mix(L.th * .09, L.radius, e)];
       for (let i = 0; i < SEG; i++) quads.push({ a: cut[i], b: cut[i + 1], i, c, dim, alpha, z: c.on ? cut[i][0][3] + cut[i][1][3] + cut[i + 1][0][3] + cut[i + 1][1][3] : -1e6 });
     }
     for (const m of scouts) {
       if (!m.q) continue;
-      const e = still || !m.tile ? 1 : ease(0, 1, m.q), s = m.tile && slots[m.tile.slot], cut = [];
+      // 双列研究区的卡片在各自格内显现，不横穿标题和第一排说明文字。
+      const e = still || L.phone || !m.tile ? 1 : ease(0, 1, m.q), s = m.tile && slots[m.tile.slot], cut = [];
+      const opacity = still ? m.q : L.phone ? ease(.12, .86, m.q) : 1;
       for (let i = 0; i <= SEG; i++) {
         const u = i / SEG, to = [[m.x + u * m.w, m.y, 1, 0], [m.x + u * m.w, m.y + m.h, 1, 0]];
         cut.push(e < 1 ? to.map((v, j) => { const g = bend(middle(s) + (u - .5) * s.w, rowY(s.row) + (j - .5) * L.rh); return v.map((x, n) => mix(g[n], x, e)); }) : to);
       }
-      const dim = e < 1 ? [mix(s.w, m.w, e), mix(L.rh, m.h, e), mix(12, 14, e)] : [m.w, m.h, 14], c = { a: m.from, b: m.id, p: m.from === m.id ? 0 : Math.max(.001, e), lift: m.lift };
-      for (let i = 0; i < SEG; i++) quads.push({ a: cut[i], b: cut[i + 1], i, c, dim, alpha: fade * (still ? m.q : 1), z: 1e6 + m.q });
+      const dim = e < 1 ? [mix(s.w, m.w, e), mix(L.rh, m.h, e), mix(L.radius, 14, e)] : [m.w, m.h, 14], c = { a: m.from, b: m.id, p: m.from === m.id ? 0 : Math.max(.001, e), lift: m.lift };
+      for (let i = 0; i < SEG; i++) quads.push({ a: cut[i], b: cut[i + 1], i, c, dim, alpha: fade * opacity, z: 1e6 + m.q });
     }
     quads.sort((a, b) => a.z - b.z);
     let n = 0;
@@ -319,6 +389,7 @@ const start = () => {
       gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, n), gl.DYNAMIC_DRAW); gl.drawArrays(gl.TRIANGLES, 0, n / N);
     }
     const o = at(0), v = project(...o);
+    headEl.classList.toggle("left", v[0] > L.w - 214);
     headEl.style.transform = `translate(${v[0]}px,${v[1]}px) scale(${1 / v[2]})`; headEl.style.opacity = fade * (1 - ease(0, .16, p));
     if (visible && (!still || !ready || grab)) wake();
   };
@@ -328,14 +399,14 @@ const start = () => {
   stage.addEventListener("pointermove", e => {
     const r = stage.getBoundingClientRect();
     mouse = e.pointerType === "touch" ? null : { x: e.clientX, y: e.clientY };
-    if (rest && Math.hypot(e.clientX - rest.cx, e.clientY - rest.cy) > 140) rest = null;   // 鼠标真的移开了，再跟过去
+    if (rest && Math.hypot(e.clientX - rest.cx, e.clientY - rest.cy) > Math.min(140, L.w * .24)) rest = null;   // 鼠标真的移开了，再跟过去
     if (p < .02 && !rest) {
       const y = clamp(e.clientY - r.top, L.top + L.th * .5, L.floor - L.th * .55);
-      pointer = { x: e.clientX - r.left - L.mx, y: (y - L.my) / cp, z: 0, cx: e.clientX, cy: e.clientY }; touched = performance.now(); headEl.classList.add("used");
+      pointer = { turn: pointer?.turn || 0, x: clamp(e.clientX - r.left - L.mx, -L.A, L.A), y: (y - L.my) * .8 / cp, z: 0, cx: e.clientX, cy: e.clientY }; touched = performance.now(); headEl.classList.add("used");
     }
     if (grab) {
       const dx = e.clientX - grab.x, ms = Math.max(e.timeStamp - grab.t, 8);
-      off.forEach((_, i) => (off[i] -= dx)); push = clamp(-dx / ms * 600, -900, 900); grab.x = e.clientX; grab.t = e.timeStamp;
+      L.period.forEach((_, i) => (off[i] -= dx)); push = clamp(-dx / ms * 600, -900, 900); grab.x = e.clientX; grab.t = e.timeStamp;
     }
     wake();
   });
